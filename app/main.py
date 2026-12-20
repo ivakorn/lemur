@@ -1,0 +1,16 @@
+from dishka import make_async_container
+from dishka.integrations.fastapi import setup_dishka
+from fastapi import FastAPI
+from app.config import Config
+from app.controllers.http import url_router
+from app.ioc import AppProvider
+
+config = Config()
+container = make_async_container(AppProvider(), context={Config: config})
+
+def get_app() -> FastAPI:
+    fastapi_app = FastAPI(title="lemur")
+    fastapi_app.include_router(url_router)
+    setup_dishka(container, fastapi_app)
+    return fastapi_app
+
