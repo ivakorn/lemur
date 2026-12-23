@@ -29,6 +29,7 @@ services:
       - internal
     ports:
       - "5432:5432"
+    restart: unless-stopped
 
   frontend:
     container_name: lemur_frontend
