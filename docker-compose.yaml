@@ -1,12 +1,32 @@
-name: link_shorter
+name: lemur
 
 services:
+  bot:
+    build: .
+    container_name: lemur_backend
+    networks:
+      - internal
+    depends_on:
+      - postgres
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      - REDIS_URL=redis://${REDIS_BOT_USER}:${REDIS_BOT_PASSWORD}@redis:6379/0
+    restart: unless-stopped
   postgres:
     image: postgres:18-alpine
-    container_name: link_shorter_postgres
+    container_name: lemur_bd
     environment:
       POSTGRES_USER: $POSTGRES_USER
       POSTGRES_PASSWORD: $POSTGRES_PASSWORD
       POSTGRES_DB: $POSTGRES_DB
     ports:
       - "5432:5432"
+
+  frontend:
+    container_name: lemur_frontend
+    image: nginx:stable-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+    restart: unless-stopped
