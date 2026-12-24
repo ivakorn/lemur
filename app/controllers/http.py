@@ -19,18 +19,19 @@ async def shorten_url(
     request: Request
 ) -> ShortenResponse:
     client_ip = request.client.host if request.client else None
+    client_ip = 123456890
     accept_language = request.headers.get("accept-language")
     
     dto = NewUrlDTO(
         long_url=body.url,
         client_ip=client_ip,
-        language=accept_language
+        accept_language=accept_language
         )
     
     short_code = await interactor(dto)
 
     return ShortenResponse(
-        short_url=f"http://localhost:8000/{short_code}",
+        short_url=f"http://localhost:8080/{short_code}",
         code=short_code,
     )
 
