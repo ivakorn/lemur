@@ -4,25 +4,16 @@
 
 ## Запуск
  
-1. Поднять PostgreSQL:
+1. Поднять backend, frontend, PostgreSQL:
 
 ```bash
 cp .env.dist .env
-docker compose up -d
+docker compose up -d --build
 ```
 
-2. Применить миграции:
-
+1. Применить миграции:
 ```bash
-export $(grep -v '^#' .env | xargs)
-alembic revision --autogenerate -m "First migration"
-alembic upgrade head
-```
-
-1. Запустить бэкенд:
-
-```bash
-uvicorn --factory app.main:get_app --reload
+docker exec -i -t lemur_backend alembic upgrade head
 ```
 
 ## Контракт API
