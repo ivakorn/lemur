@@ -14,7 +14,7 @@ def get_fastapi_app(config: Config) -> FastAPI:
     fastapi_app = FastAPI(title="lemur")
     fastapi_app.include_router(url_router) 
     setup_dishka(container, fastapi_app)
-    middlewares.setup(fastapi_app, config.http)
+    middlewares.setup_cors(fastapi_app, config.http)
     return fastapi_app
 
 def get_app():
