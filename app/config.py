@@ -7,6 +7,11 @@ class PostgresConfig(BaseModel):
     login: str = Field(alias="POSTGRES_USER")
     password: str = Field(alias="POSTGRES_PASSWORD")
     database: str = Field(alias="POSTGRES_DB")
+    
+class HttpConfig(BaseModel):
+    cors_origins: list[str] = Field(alias="CORS_ORIGINS")
+
 
 class Config(BaseModel):
     postgres: PostgresConfig = Field(default_factory=lambda: PostgresConfig(**env))
+    http: HttpConfig = Field(default_factory=lambda: HttpConfig(**env))

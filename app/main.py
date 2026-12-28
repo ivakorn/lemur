@@ -5,21 +5,17 @@ from app.config import Config
 from app.controllers.http import url_router
 from app.ioc import AppProvider
 from fastapi.middleware.cors import CORSMiddleware
-
+from app import middlewares
 
 config = Config()
 container = make_async_container(AppProvider(), context={Config: config})
 
-def get_app() -> FastAPI:
+def get_fastapi_app(config: Config) -> FastAPI:
     fastapi_app = FastAPI(title="lemur")
-    fastapi_app.include_router(url_router)
-    fastapi_app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:8080"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-    )
+    fastapi_app.include_router(url_router) 
     setup_dishka(container, fastapi_app)
+    middlewares.setup(fastapi_app, config.http)
     return fastapi_app
 
+def get_app():
+    fastapi_app = get_fastapi_app(config)
