@@ -13,7 +13,7 @@ docker compose up -d --build
 
 1. Применить миграции:
 ```bash
-docker exec -i -t lemur_backend alembic upgrade head
+docker exec -it lemur_backend alembic upgrade head
 ```
 
 ## Контракт API
