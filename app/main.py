@@ -17,5 +17,6 @@ def get_fastapi_app(config: Config) -> FastAPI:
     middlewares.setup_cors(fastapi_app, config.http)
     return fastapi_app
 
-def get_app():
+def get_app() -> FastAPI:
     fastapi_app = get_fastapi_app(config)
+    return fastapi_app
