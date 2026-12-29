@@ -16,7 +16,7 @@ class PostgresConfig(BaseAppSettings):
     database: str = Field(validation_alias="POSTGRES_DB")
     
     @property
-    def redis_db_url(self) -> str:
+    def db_url(self) -> str:
         return f"postgresql+asyncpg://{self.login}:{self.password}@{self.host}:{self.port}/{self.database}"
     
 class Config(BaseAppSettings):
