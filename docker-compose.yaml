@@ -24,7 +24,7 @@ services:
       POSTGRES_PASSWORD: $POSTGRES_PASSWORD
       POSTGRES_DB: $POSTGRES_DB
     volumes:
-      - lemur_pgdata:/var/lib/postgresql/data
+      - lemur_pgdata:/var/lib/postgresql
     networks:
       - internal
     restart: unless-stopped
