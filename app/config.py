@@ -1,17 +1,23 @@
-from os import environ as env
-from pydantic import Field, BaseModel
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-class PostgresConfig(BaseModel):
-    host: str = Field(alias="POSTGRES_HOST")
-    port: int = Field(alias="POSTGRES_PORT")
-    login: str = Field(alias="POSTGRES_USER")
-    password: str = Field(alias="POSTGRES_PASSWORD")
-    database: str = Field(alias="POSTGRES_DB")
+class BaseAppSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
     
-class HttpConfig(BaseModel):
-    cors_origins: list[str] = Field(alias="CORS_ORIGINS")
-
-
-class Config(BaseModel):
-    postgres: PostgresConfig = Field(default_factory=lambda: PostgresConfig(**env))
-    http: HttpConfig = Field(default_factory=lambda: HttpConfig(**env))
+class PostgresConfig(BaseAppSettings):
+    host: str = Field(validation_alias="POSTGRES_HOST")
+    port: int = Field(validation_alias="POSTGRES_PORT")
+    login: str = Field(validation_alias="POSTGRES_USER")
+    password: str = Field(validation_alias="POSTGRES_PASSWORD")
+    database: str = Field(validation_alias="POSTGRES_DB")
+    
+    @property
+    def redis_db_url(self) -> str:
+        return f"postgresql+asyncpg://{self.login}:{self.password}@{self.host}:{self.port}/{self.database}"
+    
+class Config(BaseAppSettings):
+    postgres: PostgresConfig = Field(default_factory=PostgresConfig)

@@ -5,4 +5,4 @@ uvicorn
 SQLAlchemy[asyncio]
 alembic
 asyncpg
-python-dotenv
+pydantic-settings
