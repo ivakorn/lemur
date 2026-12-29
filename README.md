@@ -8,6 +8,7 @@
 
 ```bash
 cp .env.dist .env
+export $(grep -v '^#' .env | xargs)
 docker compose up -d --build
 ```
 
