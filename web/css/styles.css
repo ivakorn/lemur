@@ -7,6 +7,14 @@
   --card-bg: #ffffff;
   --border-color: #e2e8f0;
   --error-color: #ef4444;
+
+  /* Геометрия сцены в долях от картинки лемура (1247x832) */
+  --mouth-x: 24%;
+  --mouth-y: 48%;
+  --butt-x: 64.5%;
+  --butt-y: 58%;
+  --art-w: 650px;
+  --art-h: calc(var(--art-w) * 2 / 3);
 }
 
 * {
@@ -55,56 +63,46 @@ body {
   position: relative;
   width: 100%;
   max-width: 1120px;
-  min-height: 460px;
+  min-height: 520px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Контейнер персонажа с фиксированной пропорцией 3:2 */
+/* Контейнер сцены: лемур валяется в потоке, всё остальное позиционируется
+   координатами, привязанными к области картинки (--art-w/--art-h). */
 .lemur-wrapper {
   position: relative;
-  width: 650px;
-  aspect-ratio: 3 / 2;
+  width: var(--art-w);
   user-select: none;
 }
 
+/* Область картинки лемура: размеры задаёт сам лемур, а отверстие,
+   карточка и капсула привязаны к ней через --art-w / --art-h */
+.art {
+  position: relative;
+  width: 100%;
+}
+
+/* Лемур — обычный элемент потока, задаёт размер сцены */
 .lemur-img {
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
   object-fit: contain;
   display: block;
   /* Скрывает белый фон при наложении на светлую страницу */
   mix-blend-mode: multiply;
+  transform-origin: 50% 90%;
 }
 
-/* Ореол раскрытого отверстия */
-.hole-overlay {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-  opacity: 0;
-  transform-origin: 67.5% 60%;
-  transform: scale(0.1);
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
-  z-index: 5;
-  /* Обрезает возможные белые края вокруг ореола */
-  clip-path: circle(14.5% at 67.5% 60%);
-}
-
-.hole-overlay.active {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* Левая карточка ввода */
+/* ------------------------------------------------------------------ */
+/* Форма ввода слева (рядом со ртом)                                   */
+/* ------------------------------------------------------------------ */
 .input-zone {
   position: absolute;
-  left: -195px;
-  top: 120px;
+  right: calc(100% + 48px);
+  top: calc(var(--art-h) * 0.3);
   width: 300px;
   background: var(--card-bg);
   padding: 16px;
@@ -184,61 +182,105 @@ body {
   display: block;
 }
 
-/* Летящая текстовая капсула */
+/* ------------------------------------------------------------------ */
+/* Летящая капсула со ссылкой: прилетает точно в центр рта             */
+/* ------------------------------------------------------------------ */
 .flying-link {
   position: absolute;
-  left: -140px;
-  top: 170px;
+  /* Старт: у правого края карточки ввода, по высоте рта.
+     На узких экранах старт переопределяется в медиа-запросе. */
+  left: calc(var(--art-w) * var(--mouth-x) - var(--dx));
+  top: calc(var(--art-h) * var(--mouth-y));
+  transform: translate(-50%, -50%);
   background: var(--text-dark);
   color: #ffffff;
   padding: 6px 14px;
   border-radius: 999px;
   font-size: 0.85rem;
+  line-height: 1.2;
   white-space: nowrap;
-  max-width: 220px;
+  max-width: 200px;
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
   opacity: 0;
   z-index: 15;
+  transform-origin: center;
 }
 
+.flying-link.show {
+  opacity: 1;
+}
+
+/* Смещение до рта — в пикселях через CSS-переменную (ставится из JS
+   по фактической ширине сцены, чтобы работало на любом масштабе). */
+.flying-link.animate-eat {
+  animation: flyToMouth 0.62s linear forwards;
+}
+
+/* Полёт с «всасыванием»: к концу капсула сжимается в точку рта */
 @keyframes flyToMouth {
   0% {
     opacity: 1;
-    transform: translate(0, 0) scale(1) rotate(0deg);
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.35, 0, 0.75, 0.9);
   }
-  60% {
+  20% {
     opacity: 1;
-    transform: translate(230px, -18px) scale(0.75) rotate(-12deg);
+    transform: translate(calc(-50% + var(--dx) * 0.1), calc(-50% - 8px))
+      scale(1.04) rotate(-3deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx) * 0.7), calc(-50% - 14px))
+      scale(0.66) rotate(-12deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
   }
   100% {
     opacity: 0;
-    transform: translate(315px, 12px) scale(0.15) rotate(-25deg);
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)))
+      scale(0.05) rotate(-22deg);
   }
 }
 
-.animate-eat {
-  animation: flyToMouth 0.75s cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards;
+/* ------------------------------------------------------------------ */
+/* Отверстие в попе: раскрывается из точки                             */
+/* ------------------------------------------------------------------ */
+.hole-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 5;
+  /* Центр тёмного отверстия в картинке hole.png (1247x832) */
+  transform-origin: 68.1% 63.3%;
+  /* Начальное состояние — точка в координатах попы */
+  opacity: 0;
+  transform: translate(calc((0.681 - var(--butt-x)) * var(--art-w)),
+                       calc((0.633 - var(--butt-y)) * var(--art-h)))
+    scale(0.02);
+  transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+              opacity 0.14s ease;
+  will-change: transform, opacity;
 }
 
-/* Анимация переваривания */
-@keyframes digestShake {
-  0%, 100% { transform: scale(1, 1); }
-  25% { transform: scale(1.025, 0.975); }
-  50% { transform: scale(0.975, 1.025); }
-  75% { transform: scale(1.015, 0.985); }
+.hole-overlay.active {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
 }
 
-.digesting {
-  animation: digestShake 0.45s ease-in-out infinite;
-}
-
-/* Правая карточка с результатом */
+/* ------------------------------------------------------------------ */
+/* Карточка результата: вылезает из отверстия, «склеенная» ссылка      */
+/* ------------------------------------------------------------------ */
 .output-zone {
   position: absolute;
-  left: 435px;
-  top: 245px;
+  /* Правый верхний угол карточки — в координатах попы; растёт вправо-вниз */
+  left: calc(var(--art-w) * var(--butt-x) - 18px);
+  top: calc(var(--art-h) * var(--butt-y) - 18px);
+  transform-origin: 18px 18px;
   background: var(--card-bg);
   padding: 12px 16px;
   border-radius: 16px;
@@ -249,14 +291,16 @@ body {
   gap: 10px;
   z-index: 20;
   opacity: 0;
-  transform: translate(0, 0) scale(0.1);
+  transform: scale(0.05);
   pointer-events: none;
-  transition: transform 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+  transition: transform 0.5s cubic-bezier(0.3, 1.45, 0.55, 1) 0.08s,
+              opacity 0.18s ease 0.08s;
+  will-change: transform, opacity;
 }
 
 .output-zone.popped {
   opacity: 1;
-  transform: translate(150px, 12px) scale(1);
+  transform: scale(1);
   pointer-events: auto;
 }
 
@@ -294,61 +338,80 @@ body {
   color: #166534;
 }
 
+/* ------------------------------------------------------------------ */
+/* Микродвижения лемура                                                */
+/* ------------------------------------------------------------------ */
+/* Лёгкий наклон вперёд, когда лемура «кормят» */
+.lemur-wrapper.eating .lemur-img {
+  animation: lemurLunge 0.62s ease-in-out;
+}
+
+@keyframes lemurLunge {
+  0%, 100% { transform: translateX(0) scale(1, 1); }
+  45% { transform: translateX(8px) scale(1.012, 0.988); }
+  70% { transform: translateX(3px) scale(1, 1); }
+}
+
+/* Гулкое «переваривание» вокруг брюха */
+.lemur-wrapper.digesting .lemur-img {
+  animation: lemurDigest 0.34s ease-in-out infinite;
+}
+
+@keyframes lemurDigest {
+  0%, 100% { transform: scale(1, 1); }
+  30% { transform: scale(1.012, 0.99) translateY(1px); }
+  60% { transform: scale(0.992, 1.014) translateY(-1px); }
+}
+
+/* Подпрыгивание на «пук» */
+.lemur-wrapper.farting .lemur-img {
+  animation: lemurFart 0.42s ease-out;
+}
+
+@keyframes lemurFart {
+  0%, 100% { transform: translateX(0) scale(1, 1); }
+  35% { transform: translateX(-9px) scale(1.03, 0.965); }
+  60% { transform: translateX(3px) scale(0.985, 1.015); }
+}
+
+/* «Чистый» перезапуск анимаций лемура без мигания */
+.lemur-wrapper .lemur-img {
+  will-change: transform;
+}
+
 /* Адаптив под планшеты и смартфоны */
 @media (max-width: 1080px) {
+  :root {
+    --art-w: min(560px, 100vw - 32px);
+  }
+
   .stage {
     min-height: auto;
   }
 
   .lemur-wrapper {
-    width: 100%;
-    max-width: 560px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    aspect-ratio: auto;
+    width: 100%;
+    max-width: 560px;
   }
 
   .input-zone {
     position: static;
+    order: 1;
     width: 100%;
     max-width: 420px;
     margin-bottom: 16px;
   }
 
-  .lemur-img {
-    width: 100%;
-    aspect-ratio: 3 / 2;
+  .art {
+    order: 2;
   }
 
-  .hole-overlay {
-    display: none; /* На узком экране используем упрощённый выезд карточки */
-  }
-
+  /* На узком экране капсула стартует прямо над ртом и падает вниз */
   .flying-link {
     left: 50%;
-    top: 90px;
-    transform: translateX(-50%);
-  }
-
-  @keyframes flyToMouth {
-    0% {
-      opacity: 1;
-      transform: translate(-50%, 0) scale(1);
-    }
-    100% {
-      opacity: 0;
-      transform: translate(-110%, 110px) scale(0.2);
-    }
-  }
-
-  .output-zone {
-    position: static;
-    margin-top: 16px;
-    transform: scale(0.9);
-  }
-
-  .output-zone.popped {
-    transform: scale(1);
+    top: calc(var(--art-h) * var(--mouth-y) - var(--art-h) * 0.42);
   }
 }

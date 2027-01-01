@@ -30,19 +30,22 @@
         <div id="errorMessage" class="error-message" role="alert"></div>
       </form>
 
-      <!-- Летящая капсула со ссылкой -->
-      <div id="flyingLink" class="flying-link"></div>
+      <!-- Область картинки: лемур + всё, что привязано к его координатам -->
+      <div class="art" id="art">
+        <!-- Слой 1: Лемур -->
+        <img src="assets/lemur.png" alt="Лемур" class="lemur-img">
 
-      <!-- Слой 1: Лемур -->
-      <img src="assets/lemur.png" alt="Лемур" class="lemur-img">
+        <!-- Слой 2: Отверстие в попе -->
+        <img src="assets/hole.png" alt="" id="holeOverlay" class="hole-overlay" aria-hidden="true">
 
-      <!-- Слой 2: Раскрытый ореол -->
-      <img src="assets/hole.png" alt="" id="holeOverlay" class="hole-overlay" aria-hidden="true">
+        <!-- Летящая капсула со ссылкой -->
+        <div id="flyingLink" class="flying-link"></div>
 
-      <!-- Вылетающая карточка с сокращённой ссылкой -->
-      <div id="outputZone" class="output-zone">
-        <a href="#" id="shortUrlResult" class="short-url-text" target="_blank" rel="noopener noreferrer"></a>
-        <button type="button" id="copyBtn" class="copy-btn">Копировать</button>
+        <!-- Карточка с сокращённой ссылкой, вылезающая из отверстия -->
+        <div id="outputZone" class="output-zone">
+          <a href="#" id="shortUrlResult" class="short-url-text" target="_blank" rel="noopener noreferrer"></a>
+          <button type="button" id="copyBtn" class="copy-btn">Копировать</button>
+        </div>
       </div>
 
     </div>
