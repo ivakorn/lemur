@@ -10,13 +10,9 @@ from app import middlewares
 config = Config()
 container = make_async_container(AppProvider(), context={Config: config})
 
-def get_fastapi_app(config: Config) -> FastAPI:
+def get_app() -> FastAPI:
     fastapi_app = FastAPI(title="lemur")
     fastapi_app.include_router(url_router) 
     setup_dishka(container, fastapi_app)
-    middlewares.setup_cors(fastapi_app, config.http)
-    return fastapi_app
-
-def get_app() -> FastAPI:
-    fastapi_app = get_fastapi_app(config)
+    middlewares.setup_cors(fastapi_app)
     return fastapi_app
