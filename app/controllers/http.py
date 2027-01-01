@@ -18,9 +18,11 @@ async def shorten_url(
     interactor: FromDishka[PutLinkInteractor],
     request: Request
 ) -> ShortenResponse:
+    
     client_ip = request.client.host if request.client else None
     client_ip = 123456890
     accept_language = request.headers.get("accept-language")
+    referer = request.headers.get("referer")
     
     dto = NewUrlDTO(
         long_url=body.url,
@@ -31,7 +33,7 @@ async def shorten_url(
     short_code = await interactor(dto)
 
     return ShortenResponse(
-        short_url=f"http://localhost:8080/{short_code}",
+        short_url=f"{referer}{short_code}",
         code=short_code,
     )
 
